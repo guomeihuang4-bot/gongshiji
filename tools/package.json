@@ -1,0 +1,7 @@
+{
+  "name": "gongshiji-lex-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "工时记词库构建工具（仅构建期使用，不随 App 分发）",
+  "dependencies": { "pinyin": "^4.0.0" }
+}

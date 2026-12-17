@@ -3,7 +3,7 @@
    - 把 KP_CSS 注入 <head>，把 KP_DOM 注入 <body>
    - 绑定输入框 → 键盘的触发逻辑
    - 对外暴露 window.GongKeypad，主程序只通过它开/关键盘
-   依赖主程序已有的全局工具：$ / $$ / esc / persist / toast
+   在工时记内可调用主程序的数值提交与存储函数
    ===================================================================== */
 (function () {
   'use strict';
@@ -59,6 +59,11 @@
     press: function (k) { kpPress(k); },
     /** 切换「用手机自带键盘 / 用内置键盘」，由关于弹窗调用 */
     setSystemKb: function (on) {
+      if(book){
+        $$('input[data-num],input[data-text]').forEach(el=>{
+          el.readOnly=!on;el.inputMode=on?(el.dataset.num?'decimal':'text'):'none';
+        });
+      }
       if (on) {
         if (kpOpen) kpToggle(false);
         kpApplySystemKbUI();          // 清掉 readonly / inputmode=none，系统键盘才弹得出来
@@ -70,6 +75,8 @@
     /** 拼音 / 九键分析（给外部做联想时用） */
     analyze: function (raw) { return pyAnalyze(raw); },
     analyzeT9: function (digits) { return t9Analyze(digits); },
-    version: '4.4'
+    version: '5.3-nohw'
   };
+})();
+}
 })();

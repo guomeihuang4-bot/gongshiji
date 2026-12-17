@@ -1,8 +1,8 @@
 /* =====================================================================
    农历与节假日
    - 农历：内置 1900-2100 标准数据自己算，不依赖系统日历（不同手机的日历实现会差一天）
-   - 节假日：2025-2026 按国务院公布安排，2027-2030 按标准日期
-   - 四种工种各有自己的「工作日」设置
+   - 节假日：2025-2027 按国务院公布安排，2028-2030 按标准日期
+   - 所有工种各有自己的「工作日」设置
    ===================================================================== */
 
 /* 农历 1900-2100 年闰月/大小月信息表 */
@@ -49,7 +49,7 @@ function solarToLunar(y, m, d) {
   for (i = 1900; i < 2101 && offset > 0; i++) { temp = lunarYearDays(i); offset -= temp; }
   if (offset < 0) { offset += temp; i--; }
   const lYear = i, leap = lunarLeapMonth(lYear);
-  let isLeap = false, lMonth = 1;
+  let isLeap = false;
   for (i = 1; i < 13 && offset > 0; i++) {
     if (leap > 0 && i === leap + 1 && isLeap === false) {
       --i; isLeap = true; temp = lunarLeapDays(lYear);
@@ -110,7 +110,7 @@ function lunarFestival(k) {
   return map[l.m + '|' + l.d] || '';
 }
 
-/* ---------- 法定节假日 ---------- */
+/* ---------- 放假安排（含连休与调休，供日历和排班使用） ---------- */
 const HOLIDAY_FIXED = [
   /* 2025（国务院公布） */
   ['2025-01-01', '2025-01-01', '元旦'],
@@ -127,14 +127,15 @@ const HOLIDAY_FIXED = [
   ['2026-06-19', '2026-06-21', '端午节'],
   ['2026-09-25', '2026-09-27', '中秋节'],
   ['2026-10-01', '2026-10-07', '国庆节'],
-  /* 2027-2030（按农历标准日期推算） */
+  /* 2027（国办发明电〔2026〕10号） */
   ['2027-01-01', '2027-01-03', '元旦'],
-  ['2027-02-05', '2027-02-11', '春节'],
-  ['2027-04-04', '2027-04-06', '清明节'],
+  ['2027-02-05', '2027-02-13', '春节'],
+  ['2027-04-03', '2027-04-05', '清明节'],
   ['2027-05-01', '2027-05-05', '劳动节'],
   ['2027-06-09', '2027-06-09', '端午节'],
   ['2027-09-15', '2027-09-15', '中秋节'],
   ['2027-10-01', '2027-10-07', '国庆节'],
+  /* 2028-2030（按农历标准日期推算） */
   ['2028-01-01', '2028-01-03', '元旦'],
   ['2028-01-25', '2028-01-31', '春节'],
   ['2028-04-04', '2028-04-06', '清明节'],
@@ -150,7 +151,7 @@ const HOLIDAY_FIXED = [
   ['2029-09-22', '2029-09-22', '中秋节'],
   ['2029-10-01', '2029-10-07', '国庆节'],
   ['2030-01-01', '2030-01-03', '元旦'],
-  ['2030-02-02', '2030-02-08', '春节'],
+  ['2030-02-01', '2030-02-08', '春节'],
   ['2030-04-04', '2030-04-06', '清明节'],
   ['2030-05-01', '2030-05-05', '劳动节'],
   ['2030-06-05', '2030-06-05', '端午节'],
@@ -161,7 +162,23 @@ const HOLIDAY_FIXED = [
 /* 调休上班日（周末补班）——只收录已公布年份 */
 const MAKEUP_WORKDAYS = new Set([
   '2025-01-26', '2025-02-08', '2025-04-27', '2025-09-28', '2025-10-11',
-  '2026-01-04', '2026-02-14', '2026-02-28', '2026-05-09', '2026-09-20', '2026-10-10'
+  '2026-01-04', '2026-02-14', '2026-02-28', '2026-05-09', '2026-09-20', '2026-10-10',
+  '2027-01-31', '2027-02-14', '2027-05-08', '2027-09-26', '2027-10-09'
+]);
+
+// 法定日期与连休分表。2028 年起为估算。
+const statutory = new Set([
+  ...Object.entries({
+    2025:'01-01 01-28 01-29 01-30 01-31 04-04 05-01 05-02 05-31 10-01 10-02 10-03 10-06',
+    2026:'01-01 02-16 02-17 02-18 02-19 04-05 05-01 05-02 06-19 09-25 10-01 10-02 10-03',
+    2028:'01-01 01-25 01-26 01-27 01-28 04-04 05-01 05-02 05-28 10-01 10-02 10-03',
+    2029:'01-01 02-12 02-13 02-14 02-15 04-04 05-01 05-02 06-16 09-22 10-01 10-02 10-03',
+    2030:'01-01 02-01 02-02 02-03 02-04 04-05 05-01 05-02 06-05 09-12 10-01 10-02 10-03'
+  }).flatMap(([y,ds])=>ds.split(' ').map(d=>y+'-'+d)),
+
+  '2027-01-01', '2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08',
+  '2027-04-05', '2027-05-01', '2027-05-02', '2027-06-09', '2027-09-15',
+  '2027-10-01', '2027-10-02', '2027-10-03'
 ]);
 
 let holidayMap = null;
@@ -186,7 +203,7 @@ function ensureHolidays() {
   return holidayMap;
 }
 
-/** 节假日名称；'' 表示不是节假日 */
+/** 放假安排中的节日名称；'' 表示不在放假区间 */
 function holidayName(k) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return '';
   const m = ensureHolidays();
@@ -196,40 +213,39 @@ function holidayName(k) {
 const HOLIDAY_MIN = '2025-01-01';
 const HOLIDAY_MAX = '2030-12-31';
 
-/* ---------- 工作日 / 日期类型（每个工种独立） ---------- */
-const DEFAULT_WORKWEEK = [0, 1, 1, 1, 1, 1, 0];
-
-function workWeekOf(kind) {
-  const s = state.data[kind || state.active].settings;
-  const wk = s && s.workWeek;
-  return (Array.isArray(wk) && wk.length === 7) ? wk : DEFAULT_WORKWEEK;
+/* ---------- 日期类型供计薪、统计与提醒使用，独立于日历标记 ---------- */
+function overrideFor(k) {
+  return k === editingKey && editorDraft && 'dayOverride' in editorDraft
+    ? editorDraft.dayOverride : state.overrides[k];
 }
-
-/** 当前/指定工种视角是否休息日 */
-function isOffDay(k, kind) {
-  kind = kind || state.active;
-  const s = state.data[kind].settings;
-  const o = state.overrides[k];
-  if (o === 'holiday') return true;
-  if (o === 'workday') return false;
-  if (s.followMakeup !== false && MAKEUP_WORKDAYS.has(k)) return false;
-  if (s.followHoliday !== false && holidayName(k)) return true;
-  const wk = workWeekOf(kind);
-  return !wk[parseD(k).getDay()];
+function dateType(k) {
+  const manual = overrideFor(k);
+  if (manual) return manual;
+  return autoType(k);
 }
-
-/** 日期类型：holiday | weekend | workday | off */
-function dateType(k, kind) {
-  kind = kind || state.active;
-  if (state.overrides[k] === 'holiday') return 'holiday';
-  if (state.overrides[k] === 'workday') return 'workday';
+function autoType(k){
   if (holidayName(k)) return 'holiday';
-  if (MAKEUP_WORKDAYS.has(k) && state.data.regular.settings.followMakeup !== false) return 'workday';
-  if (isOffDay(k, kind)) {
-    const dow = parseD(k).getDay();
-    return (dow === 0 || dow === 6) ? 'weekend' : 'off';
-  }
-  return 'workday';
+  if (MAKEUP_WORKDAYS.has(k)) return 'workday';
+  const dow = parseD(k).getDay();
+  return dow === 0 || dow === 6 ? 'weekend' : 'workday';
+}
+function isOffDay(k) {
+  return dateType(k) !== 'workday';
+}
+
+// 只供日历格子渲染使用。假期可以额外标休，补班可以排除星期标记。
+function showCalendarRest(k, kind) {
+  const marks = state.data[kind].settings.calendarMarks;
+  if (marks.makeup && MAKEUP_WORKDAYS.has(k)) return false;
+  if (marks.holiday && holidayName(k)) return true;
+  return !!marks.days[parseD(k).getDay()];
+}
+
+// 连休与法定日分开，手动指定优先。
+function overtimeDateType(k) {
+  const t = dateType(k);
+  return t==='holiday' && !overrideFor(k) && !statutory.has(k) ? 'weekend' : t;
+
 }
 
 /** 加班倍数（正式工参数；其他工种没有倍数时按正式工的算） */
@@ -237,6 +253,6 @@ function multiplierFor(k, kind) {
   const s = state.data[kind || 'regular'].settings;
   const r = state.data.regular.settings;
   const mw = (s && s.mulWeekday !== undefined) ? s : r;
-  const t = dateType(k, kind);
+  const t = overtimeDateType(k);
   return t === 'holiday' ? mw.mulHoliday : t === 'weekend' ? mw.mulWeekend : mw.mulWeekday;
 }

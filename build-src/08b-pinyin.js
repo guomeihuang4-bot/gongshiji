@@ -591,16 +591,24 @@ function pyAnalyze(raw) {
     for (const w of LEX.get(wk).words) push(w, buf.slice(wk.length));
   }
 
-  // 单字：最长完整音节
-  const sy = longestSyllable(buf);
-  if (sy) {
-    const chars = (PY_DATA[sy] || '').split('').sort(function (a, b) { return charScore(b) - charScore(a); });
-    for (let i = 0; i < chars.length; i++) push(chars[i], buf.slice(sy.length));
-  }
-
-  // 简拼（整串就是首字母）
+  /* 简拼 vs 单字：输入 2~4 个字母时，要先判断"这是不是一个字"。
+     - 整串不是一个音节（sb / wm / gz）→ 只可能是简拼，词排前面
+     - 整串正好是一个音节（da / ma / ba）→ 也可能是一个字，
+       先给 3 个常用单字，再接简拼词，最后补齐其余单字 */
   const inits = INIT_LEX.get(buf);
+  const sy = longestSyllable(buf);
+  const wholeIsSyllable = !!sy && sy === buf;
+  const charRest = sy ? buf.slice(sy.length) : '';
+  const charList = sy
+    ? (PY_DATA[sy] || '').split('').sort(function (a, b) { return charScore(b) - charScore(a); })
+    : [];
+  const HEAD = 3, TAIL = 10;
+  if (wholeIsSyllable) {
+    for (let i = 0; i < charList.length && i < HEAD; i++) push(charList[i], charRest);
+  }
   if (inits) for (const w of inits) push(w, '');
+  const from = wholeIsSyllable ? HEAD : 0;
+  for (let i = from; i < charList.length && i < from + TAIL; i++) push(charList[i], charRest);
 
   res.cands = res.cands.slice(0, 44);
   return res;
@@ -697,6 +705,6 @@ function t9Analyze(digits) {
 }
 
 /* ---- 兼容旧接口（其它地方可能还在调用） ---- */
-function pyCandidates(buf) { return pyAnalyze(buf).cands.map(function (c) { return c.t; }); }
-function t9Candidates(digits) { return t9Analyze(digits).cands.map(function (c) { return c.t; }); }
+
+
 

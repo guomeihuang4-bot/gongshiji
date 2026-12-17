@@ -34,6 +34,9 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
 
+    private static final int REQ_NOTIFY=1003;
+    private String pendingTest;
+    private static final int REQ_SOURCE = 1002;
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int REQ_FILE = 1001;
@@ -63,7 +66,13 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
 
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v,android.webkit.WebResourceRequest req) {
+                String url=req.getUrl().toString();
+                if (!req.isForMainFrame()) return !("about:srcdoc".equals(url) || "about:blank".equals(url));
+                return !"file:///android_asset/index.html".equals(url);
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
         web.setWebChromeClient(new WebChromeClient() {
@@ -133,6 +142,24 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_SOURCE) {
+            if (res != RESULT_OK || data == null || data.getData() == null) return;
+            final Uri target = data.getData();
+            new Thread(() -> {
+                try (java.io.InputStream in = getAssets().open("index.html");
+                     OutputStream out = getContentResolver().openOutputStream(target, "wt")) {
+                    if (out == null) throw new java.io.IOException();
+                    byte[] buf = new byte[32768];
+                    int n;
+                    while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "导出失败，请更换保存位置", Toast.LENGTH_LONG).show());
+                    return;
+                }
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "已导出本版 HTML 源码", Toast.LENGTH_SHORT).show());
+            }).start();
+            return;
+        }
         if (req == REQ_FILE) {
             if (filePathCallback != null) {
                 Uri[] arr = null;
@@ -184,15 +211,101 @@ public class MainActivity extends Activity {
         return super.onKeyDown(code, e);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (web!=null) web.evaluateJavascript("window.refreshWorkNotifications?.()",null);
+    }
+
+    private void notificationSettings() {
+        try {
+            if (Build.VERSION.SDK_INT>=26) {
+                startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+            } else {
+                startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:"+getPackageName())));
+            }
+        } catch (Exception e) {
+            Toast.makeText(this,"请在系统设置中允许工时记发送通知",Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void enableNotifications(String test) {
+        if (ReminderReceiver.allowed(this)) {
+            if (test!=null && !ReminderReceiver.post(this,test,true))
+                Toast.makeText(this,"测试通知发送失败",Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (Build.VERSION.SDK_INT>=33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    !=android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pendingTest=test;
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},REQ_NOTIFY);
+        } else notificationSettings();
+    }
+
+    @Override public void onRequestPermissionsResult(int code,String[] names,int[] values) {
+        super.onRequestPermissionsResult(code,names,values);
+        if (code!=REQ_NOTIFY) return;
+        String test=pendingTest;
+        pendingTest=null;
+        if (ReminderReceiver.allowed(this)) {
+            ReminderReceiver.update(this,null);
+            if (test!=null) ReminderReceiver.post(this,test,true);
+        } else {
+            Toast.makeText(this,"系统通知未开启，可在提醒页进入通知设置",Toast.LENGTH_LONG).show();
+        }
+        if (web!=null) web.evaluateJavascript("window.refreshWorkNotifications?.()",null);
+    }
+
     public class Bridge {
+        @JavascriptInterface public boolean setReminderRule(String json) {
+            return ReminderReceiver.update(MainActivity.this,json);
+        }
+        @JavascriptInterface public boolean notificationsAllowed() {
+            return ReminderReceiver.allowed(MainActivity.this);
+        }
+        @JavascriptInterface public void requestNotifications() {
+            runOnUiThread(() -> enableNotifications(null));
+        }
+        @JavascriptInterface public void openNotificationSettings() {
+            runOnUiThread(() -> notificationSettings());
+        }
+        @JavascriptInterface public void testNotification(String text) {
+            if (text!=null && text.length()<=150) runOnUiThread(() -> enableNotifications(text));
+        }
+
+        @JavascriptInterface public String sourcePreview() {
+            try (java.io.Reader r = new java.io.InputStreamReader(getAssets().open("index.html"),StandardCharsets.UTF_8)) {
+                char[] preview=new char[420];
+                int used=0,n;
+                while (used<preview.length && (n=r.read(preview,used,preview.length-used))>0) used+=n;
+                return new String(preview,0,used);
+            } catch (java.io.IOException ex) { return ""; }
+        }
+
+        @JavascriptInterface
+        public void exportSource() {
+            runOnUiThread(() -> {
+                Intent pick = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("text/html")
+                    .putExtra(Intent.EXTRA_TITLE, "工时记.html");
+                try { startActivityForResult(pick, REQ_SOURCE); }
+                catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "无法打开系统文件选择器", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
         @JavascriptInterface
         public String kvGet(String key) {
             return getSharedPreferences("gongshiji", MODE_PRIVATE).getString(key, null);
         }
 
         @JavascriptInterface
-        public void kvSet(String key, String value) {
-            getSharedPreferences("gongshiji", MODE_PRIVATE).edit().putString(key, value).commit();
+        public boolean kvSet(String key, String value) {
+            return getSharedPreferences("gongshiji", MODE_PRIVATE).edit().putString(key, value).commit();
         }
 
         /** 文本导出（备份 JSON / CSV）到「下载」 */

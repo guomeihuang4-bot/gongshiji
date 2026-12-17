@@ -1,15 +1,7 @@
-# 构建产物与本地环境
-build-src/test/node_modules/
-gongshiji-app/build/
-gongshiji-app/app/build/
-gongshiji-app/.gradle/
-gongshiji-app/local.properties
-
-# 系统/编辑器
-.DS_Store
-Thumbs.db
-*.log
-
-# 签名密钥不入库
+local.properties
 *.jks
 *.keystore
+*.p12
+.gradle/
+build/
+node_modules/

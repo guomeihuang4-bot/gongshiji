@@ -1,0 +1,73 @@
+<dialog id="reminderDialog" class="sheet" aria-label="工时提醒">
+  <div class="sheet-inner">
+    <div class="grip"></div>
+    <div class="sheet-head">
+      <h2>工时提醒</h2>
+      <button class="close-x" type="button" data-action="close-sheet" data-sheet="reminderDialog" aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body">
+      <button type="button" class="switch-row" role="switch" data-remind-switch="enabled"><span id="reminderEnabledText">开启页面内提醒</span><span class="switch" aria-hidden="true"></span></button>
+      <div class="sc-tabs" role="group" aria-label="提醒频率">
+        <button class="sc-chip" type="button" data-remind-freq="day">每天</button>
+        <button class="sc-chip" type="button" data-remind-freq="week">每周</button>
+        <button class="sc-chip" type="button" data-remind-freq="month">每月</button>
+      </div>
+      <label class="switch-row">提醒时间<input id="reminderTime" type="time" required></label>
+      <div class="remind-summary" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-12 5 2 2 4-4"/></svg>
+        <span id="reminderRule"></span><b id="reminderDate"></b>
+      </div>
+      <button type="button" class="switch-row" role="switch" data-remind-switch="skipDone"><span id="reminderSkipLabel"></span><span class="switch" aria-hidden="true"></span></button>
+      <button type="button" class="switch-row" role="switch" data-remind-switch="skipRest"><span id="reminderRestLabel"></span><span class="switch" aria-hidden="true"></span></button>
+      <button type="button" id="notificationSettings" class="btn btn-soft btn-block" hidden></button>
+      <div id="reminderError" role="alert"></div>
+    </div>
+    <div class="sheet-foot row">
+      <button type="button" class="btn btn-ghost" data-action="reminder-test" id="reminderTest">预览提醒</button>
+      <button type="button" class="btn btn-primary" data-action="reminder-save">保存</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="reminderAlert" class="confirm" aria-labelledby="reminderTitle" aria-describedby="reminderMessage">
+  <h2 id="reminderTitle"></h2>
+  <p id="reminderMessage"></p>
+  <div class="c-btns">
+    <button id="reminderDismiss" type="button" class="btn btn-ghost" data-action="close-sheet" data-sheet="reminderAlert">关闭</button>
+    <button id="reminderGo" type="button" class="btn btn-primary" data-action="reminder-go"></button>
+  </div>
+</dialog>
+<dialog id="scheduleDialog" class="sheet" aria-label="工时模板"></dialog>
+<dialog id="editor" class="sheet" aria-label="记工"></dialog>
+<dialog id="cycleDialog" class="sheet" aria-label="工资周期"></dialog>
+<dialog id="aboutDialog" class="sheet" aria-label="关于工时记"></dialog>
+<dialog id="bgDialog" class="sheet" aria-label="自定义背景"></dialog>
+<dialog id="payslipDialog" class="sheet" aria-label="工资条"></dialog>
+<dialog id="timerDialog" class="sheet" aria-label="计时器"></dialog>
+<dialog id="setupDialog" class="confirm" aria-labelledby="setupTitle" aria-describedby="setupSub">
+  <div class="setup-panel">
+    <div class="setup-scroll">
+      <h2 id="setupTitle" tabindex="-1" autofocus>先填一下工价</h2>
+      <p id="setupSub" style="margin-bottom:12px"></p>
+      <div class="setup-fields" id="setupFields"></div>
+      <div id="setupError" role="alert"></div>
+    </div>
+    <div class="c-btns">
+      <button class="btn btn-ghost" type="button" data-action="setup-skip">跳过</button>
+      <button class="btn btn-primary" type="button" data-action="setup-save">保存并记工</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="confirmDialog" class="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">确认</h2>
+  <p id="confirmText"></p>
+  <div class="c-btns">
+    <button class="btn btn-ghost" type="button" data-action="cancel-confirm">取消</button>
+    <button class="btn btn-primary" id="confirmYes" type="button">确定</button>
+  </div>
+</dialog>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="bgFile" accept="image/*" hidden>
+<div class="print-area" id="printArea"></div>

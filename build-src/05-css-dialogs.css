@@ -6,10 +6,33 @@ dialog.sheet{
   border-radius:24px 24px 0 0;background:var(--white);box-shadow:0 -10px 40px rgba(20,40,70,.18);
   overflow:hidden;
 }
-dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.22,.61,.36,1)}
-@keyframes sheetUp{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
+/* 底部面板与遮罩共用一个进度。保持定位容器稳定，键盘也可跟随拖动。 */
+dialog.sheet{
+  transform:translate3d(0,var(--sheet-y,0px),0);
+  transition:transform .42s cubic-bezier(.2,.76,.22,1);
+  overscroll-behavior:contain
+}
+dialog.sheet::backdrop{opacity:var(--sheet-shade,1);transition:opacity .34s ease-out}
+dialog.sheet.sheet-start,dialog.sheet.sheet-out{transform:translate3d(0,calc(100% + 32px),0)}
+dialog.sheet.sheet-start::backdrop,dialog.sheet.sheet-out::backdrop{opacity:0}
+dialog.sheet.sheet-out{pointer-events:none;transition:transform .32s cubic-bezier(.32,0,.22,1)}
+dialog.sheet.sheet-out::backdrop{transition:opacity .32s ease-in-out}
+dialog.sheet.sheet-release,dialog.sheet.sheet-release::backdrop{
+  transition-timing-function:cubic-bezier(.23,.65,.32,1);
+  transition-duration:var(--release-time,.32s)
+}
+dialog.sheet.sheet-return{transition:transform .28s cubic-bezier(.2,.8,.22,1)}
+dialog.sheet.sheet-return::backdrop{transition:opacity .28s ease-out}
+dialog.sheet:is(.sheet-start,.sheet-drag),dialog.sheet:is(.sheet-start,.sheet-drag)::backdrop{transition:none}
+dialog.sheet .sheet-head,dialog.sheet .grip{touch-action:none;user-select:none;cursor:grab}
+dialog.sheet.sheet-drag *{cursor:grabbing;user-select:none}
+body:has(dialog.sheet[open]){overflow:hidden}
+@media(prefers-reduced-motion:reduce){dialog.sheet::backdrop{transition:none!important}}
 .sheet-inner{display:flex;flex-direction:column;max-height:93vh;max-height:93dvh}
-.grip{width:36px;height:4px;border-radius:99px;background:#dfe6ef;margin:9px auto 0;flex-shrink:0}
+.grip{display:flex;justify-content:center;padding-top:9px;flex-shrink:0}
+.grip::before{content:"";width:36px;height:4px;border-radius:99px;background:#ccd5e3}
+#scheduleDialog .grip{background:white}
+#scheduleDialog .grip+.sheet-head{padding-top:5px}
 .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 20px 8px;flex-shrink:0}
 .sheet-head h2{font-size:18px;font-weight:700;letter-spacing:.2px}
 .sheet-head p{font-size:11px;color:var(--muted-2);margin-top:2px}
@@ -71,10 +94,15 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.22,.61,.36,1)}
 .site-seg button.on small{color:#4c9c78}
 
 /* 关于弹窗 */
-.about-hero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 14px;text-align:center}
-.about-hero .logo{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#fff;font-size:27px;font-weight:700;background:linear-gradient(145deg,#3f83ff,#1d55cf);box-shadow:0 10px 24px rgba(37,103,232,.3);font-family:"PingFang SC",serif}
-.about-hero h2{font-size:19px;letter-spacing:1px}
-.about-hero p{font-size:11px;color:var(--muted-2)}
+.about-notes>div{display:flex;gap:12px;align-items:flex-start;padding:11px 0}
+.about-notes svg{margin-top:2px;color:var(--blue)}
+.about-notes h3{font-size:15px}
+.about-notes p{font-size:14px;color:var(--muted);margin-top:4px}
+.about-more{border-top:1px solid var(--line);margin-top:9px}
+.about-more summary{cursor:pointer;color:var(--blue);font-weight:600;padding:14px 0;min-height:48px}
+.about-block>.help{padding:10px 12px;margin:0;font-size:13px}
+.about-block .copy-btn{height:34px;font-size:13px}
+.about-block .btn{border-radius:0}
 .about-text{font-size:12.5px;line-height:1.9;color:#4a5d78;white-space:pre-wrap;word-break:break-word}
 .about-text .k{color:var(--blue);font-weight:650}
 .about-block{margin-top:14px;border-radius:13px;background:#f8fafd;border:1px solid #eaf0f7;overflow:hidden}
@@ -103,7 +131,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.22,.61,.36,1)}
 
 /* toast / confirm */
 .toast{
-  position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(10px);
+  position:fixed;left:50%;top:calc(10px + var(--safe-t));transform:translateX(-50%) translateY(-8px);
   z-index:200;background:rgba(30,44,66,.94);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:99px;
   box-shadow:0 8px 24px rgba(20,40,70,.25);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
   max-width:78vw;text-align:center;line-height:1.5;
@@ -112,8 +140,15 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.22,.61,.36,1)}
 dialog.confirm{width:calc(100% - 56px);max-width:340px;margin:auto;border-radius:18px;background:#fff;padding:20px 18px 14px;box-shadow:0 20px 50px rgba(20,40,70,.25)}
 dialog.confirm h2{font-size:16px;text-align:center;margin-bottom:8px}
 dialog.confirm p{font-size:12.5px;color:#5f7189;text-align:center;line-height:1.7;white-space:pre-wrap}
+#confirmText{max-height:48vh;overflow:auto;overflow-wrap:anywhere}
 dialog.confirm .c-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
 dialog.confirm .c-btns .btn{height:42px;font-size:14px}
+#setupDialog .setup-fields .field{margin:0 0 8px}
+#setupDialog .setup-fields .field-title{margin-top:4px}
+#setupDialog .setup-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* 反呆弹窗：从小到大展开，不瞬间变大 */
+dialog.confirm[open]{animation:confirmPop .22s cubic-bezier(.22,.61,.36,1)}
+@keyframes confirmPop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
 
 /* 打印 */
 .print-area{display:none}
@@ -129,19 +164,11 @@ dialog.confirm .c-btns .btn{height:42px;font-size:14px}
 /* 响应式 */
 @media (max-width:360px){
   .app{padding-left:10px;padding-right:10px}
-  .brand h1{font-size:18px;letter-spacing:1px}
-  .worker-switch button{font-size:11px;padding:8px 1px}
-  .worker-switch button .ico{display:none}
-  .day{min-height:58px}
-  .day .dnum{font-size:15.5px}
-  .summary .s-money{font-size:27px}
+  .topbar{margin-inline:-10px;padding-inline:10px}
   .grid3{gap:6px}
   .piece-row{grid-template-columns:1fr 62px 76px 32px}
 }
 @media (min-width:600px){
-  .days{gap:7px 5px}
-  .day{min-height:74px}
-  .day .dnum{font-size:19px}
   .bg-grid{grid-template-columns:repeat(6,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
