@@ -25,6 +25,13 @@
 - 内置键盘改为**无手写版**：保留数字、英文、拼音 26 键、拼音九键，词库扩到 30,919 词
 - 源码改成模块化分片构建：`build-src/build.sh` 生成网页，`build-apk.sh` 直接出 APK
 
+<p align="center">
+  <img src="screenshots/expenses.png" width="250" alt="支出记账">
+  <img src="screenshots/charts.png" width="250" alt="图表统计">
+  <img src="screenshots/reminder.png" width="250" alt="工时提醒">
+  <img src="screenshots/timer.png" width="250" alt="计时器">
+</p>
+
 ## 仓库里有什么
 
 | 文件 | 说明 |
@@ -36,8 +43,10 @@
 | `keypad.js` | 独立键盘模块（词库 + 键盘逻辑 + 样式 + DOM），单文件版已把键盘内嵌，无需再引用 |
 | `tools/` | 词库构建工具和原始数据，只在改词库时用 |
 | `tests/` | 测试：JVM 日期规则测试 `plan.sh`、浏览器模拟接口测试 `web.py` |
-| `screenshots/` | 界面截图 |
+| `screenshots/` | 1.1 界面截图（示例数据均为虚构） |
 | `docs/` | 每一版的交付说明、第三方组件与许可 |
+
+> Releases 里同样挂了两份英文文件名的成品（`gongshiji-1.1.apk`、`gongshiji-1.1-single.html`），旧的 1.0 资产已移除，统一下载 1.1。
 | `SHA256SUMS` | 源码文件的 SHA-256 摘要 |
 
 > `build-src/build.sh` 能**逐字节**重新生成 `gongshiji-app/app/src/main/assets/index.html` 和 `keypad.js`。单文件版就是这份 `assets/index.html`，APK 里内嵌的也是它。
