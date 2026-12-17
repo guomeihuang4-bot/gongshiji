@@ -1,5 +1,5 @@
 4c0cd4b01ade46fa914595e15ef012936685ed8e1ad492694bc570bdf5caa0e4  .gitignore
-77ba02f01c390c9fae46b497b0cb09db158bedeeeda275804f3bdd1ce052703f  README.md
+942ab7e2dcebe0b7ab1c63884d8c898ff6f4cd98a3aea5c894eb8f5872c00f1e  README.md
 2439732c45ff59920a4b82dd5f8c86108f051bc2a955e9aab56d273ce8f3ab20  build-apk.sh
 aa054a856c620156ce769741d8f7c431b1925def096e775c7913e58f8cd3b35a  build-src/01-head.html
 2ab8d21e4c1bb23ed9a0353037a00d7685b4bfd69089b547b3cdaa4f15ac1228  build-src/02-css-calendar.css
@@ -34,7 +34,7 @@ fc837380d9f5351ff0a5776c8e1f523bb2107106f2ac860e0e76535377ec5b78  build-src/17-t
 28ae63ac2b5254cd665ab87edb9c2113ed7cd8c13494b34d8a435fa2b6b314ef  build-src/build.sh
 ec5954906599814ae97c42b0d9c34b62885bc78765a5bdf2f84ed5c132ed2f7a  gongshiji-app/app/build.gradle
 7fb154bfc62ef5f5703776ff788f3319d0f25cf596b4dcf7d4c54542b4654645  gongshiji-app/app/src/main/AndroidManifest.xml
-9237c32605841f7a3b004a57337b35312444426296b5e40e38a0e0ae0dfcaf1f  gongshiji-app/app/src/main/assets/index.html
+cc26a6b777cefd16a349fdb9942bd93b2bebc824b049620f37dcd08f76670346  gongshiji-app/app/src/main/assets/index.html
 a7e33aa69179629a7c92ea5e568c44224f16801c2ae388748f62a4a2f45ce99c  gongshiji-app/app/src/main/java/com/dsha/gongshiji/MainActivity.java
 b9428440bd48d26c87417b71c63db41f388656e12af94ec10da294a04d1eed71  gongshiji-app/app/src/main/java/com/dsha/gongshiji/ReminderPlan.java
 fa5bd719744f3850feb8da249577279319738663f6ef469ad3ee98221bd7d0a6  gongshiji-app/app/src/main/java/com/dsha/gongshiji/ReminderReceiver.java

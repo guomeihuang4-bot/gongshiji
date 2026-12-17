@@ -36,7 +36,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `工时记-1.1.apk` | Android 安装包（1.1，versionCode 3，内置键盘可用） |
+| `工时记-1.1.apk` | Android 安装包（1.11，versionCode 4，内置键盘可用） |
 | `工时记-单文件.html` | 单文件网页版，用浏览器打开就能用，功能与 APK 内嵌版一致 |
 | `build-src/` | 网页源码，按功能拆成 30 多个小文件，用 `build.sh` 拼成 `gongshiji-app/app/src/main/assets/index.html` |
 | `gongshiji-app/` | Android 工程（WebView 壳 + 通知提醒），用根目录的 `build-apk.sh` 打包 |
@@ -337,6 +337,6 @@ A：旧版 → 设置 → 数据与备份 → 导出完整备份；新版 → �
 
 ## 版本
 
-当前 **1.1**（versionCode 3）。变更记录见 [`docs/交付说明-v1.1.md`](docs/交付说明-v1.1.md)，旧版见 [`docs/交付说明-v1.0.md`](docs/交付说明-v1.0.md)。
+当前 **1.11**（versionCode 4）。变更记录见 [`docs/交付说明-v1.1.md`](docs/交付说明-v1.1.md)，旧版见 [`docs/交付说明-v1.0.md`](docs/交付说明-v1.0.md)。
 
 作者：deep seek · 联系方式：deepseekharness。遇到问题请自行维护或者卸载，重新打包 app 就是你的了。
